@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KŌFŪ — Artisan Coffee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #F5EFE0;
+    --warm-white: #FAF7F2;
+    --espresso: #1C0F07;
+    --roast: #3B1E08;
+    --caramel: #C07B2F;
+    --gold: #D4A847;
+    --milk: #E8D9C0;
+    --steam: rgba(245,239,224,0.08);
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-accent: 'Cormorant Garamond', serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--espresso);
+    color: var(--cream);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 38px; height: 38px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.35s cubic-bezier(.23,1,.32,1), opacity 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.5;
+  }
+  body:hover .cursor-ring { opacity: 1; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.4rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(28,15,7,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(212,168,71,0.15);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span {
+    font-style: italic;
+    color: var(--cream);
+    font-weight: 400;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--milk);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 100%;
+    height: 1px; background: var(--gold);
+    transition: right 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { right: 0; }
+  .nav-cta {
+    background: var(--caramel);
+    color: var(--cream) !important;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2px;
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--gold) !important; color: var(--espresso) !important; }
+
+  /* HERO */
+  .hero {
+    position: relative; height: 100vh; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.45) saturate(1.2);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      160deg,
+      rgba(28,15,7,0.6) 0%,
+      rgba(28,15,7,0.1) 50%,
+      rgba(28,15,7,0.7) 100%
+    );
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    animation: heroReveal 1.4s cubic-bezier(.23,1,.32,1) both;
+  }
+  @keyframes heroReveal {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    animation: heroReveal 1.4s 0.2s both;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 9vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--cream);
+    margin-bottom: 0.2rem;
+    animation: heroReveal 1.4s 0.35s both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+  .hero-sub {
+    font-family: var(--font-accent);
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--milk);
+    margin: 1.5rem 0 2.5rem;
+    animation: heroReveal 1.4s 0.5s both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center;
+    animation: heroReveal 1.4s 0.65s both;
+  }
+  .btn-primary {
+    background: var(--caramel);
+    color: var(--cream);
+    padding: 0.9rem 2.2rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none; cursor: none;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--gold); color: var(--espresso); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    padding: 0.9rem 2.2rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(245,239,224,0.4);
+    cursor: none;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--milk);
+    opacity: 0.6; animation: heroReveal 1.4s 1s both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--gold));
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.4; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  /* SECTION COMMONS */
+  section { padding: 7rem 4rem; }
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    background: var(--caramel);
+    overflow: hidden; padding: 0.8rem 0;
+    border-top: 1px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 28s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--espresso);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .marquee-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--espresso); }
+
+  /* MENU */
+  #menu { background: var(--roast); }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px; margin-top: 3.5rem;
+    border: 1.5px solid rgba(212,168,71,0.2);
+  }
+  .menu-card {
+    background: var(--espresso);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .menu-card:hover { background: #241309; }
+  .menu-card:hover::before { opacity: 1; }
+  .menu-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+  .menu-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .menu-origin {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+  .menu-desc {
+    font-size: 0.83rem;
+    color: var(--milk);
+    line-height: 1.7;
+    opacity: 0.75;
+  }
+  .menu-price {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+  }
+  .menu-badge {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: var(--caramel);
+    color: var(--cream);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+  }
+
+  /* ABOUT */
+  #about {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+    background: var(--espresso);
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-img-frame {
+    width: 100%; aspect-ratio: 3/4;
+    background: linear-gradient(135deg, var(--roast), var(--caramel));
+    position: relative; overflow: hidden;
+  }
+  .about-img-frame video {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.6;
+  }
+  .about-stat-card {
+    position: absolute; bottom: -2rem; right: -2rem;
+    background: var(--gold);
+    color: var(--espresso);
+    padding: 1.5rem 2rem;
+    text-align: center;
+  }
+  .about-stat-num {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .about-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+    opacity: 0.75;
+  }
+  .about-text p {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--milk);
+    opacity: 0.8;
+    margin-bottom: 1.2rem;
+  }
+  .about-features {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2rem;
+  }
+  .about-feat {
+    border-left: 2px solid var(--caramel);
+    padding-left: 1rem;
+  }
+  .about-feat-title {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .about-feat-desc { font-size: 0.78rem; color: var(--milk); opacity: 0.65; margin-top: 0.2rem; }
+
+  /* CONTACT */
+  #contact { background: var(--roast); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; margin-top: 3rem;
+  }
+  .contact-info h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 1rem;
+  }
+  .contact-item {
+    display: flex; gap: 1rem;
+    margin-bottom: 1.5rem; align-items: flex-start;
+  }
+  .contact-icon {
+    width: 38px; height: 38px; flex-shrink: 0;
+    background: rgba(212,168,71,0.1);
+    border: 1px solid rgba(212,168,71,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .contact-detail-label {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem;
+  }
+  .contact-detail-val {
+    font-size: 0.88rem; color: var(--milk); line-height: 1.5;
+  }
+
+  /* FRANCHISE */
+  #franchise { background: var(--espresso); }
+  .franchise-hero {
+    background: linear-gradient(135deg, var(--roast) 0%, rgba(192,123,47,0.2) 100%);
+    border: 1px solid rgba(212,168,71,0.2);
+    padding: 4rem;
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 4rem; align-items: start;
+    margin-top: 3rem;
+  }
+  .franchise-perks { list-style: none; margin-top: 2rem; }
+  .franchise-perks li {
+    display: flex; gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(212,168,71,0.1);
+    font-size: 0.88rem; color: var(--milk); line-height: 1.5;
+    align-items: flex-start;
+  }
+  .perk-num {
+    font-family: var(--font-display);
+    font-size: 1.4rem; font-weight: 900;
+    color: rgba(212,168,71,0.25);
+    line-height: 1; flex-shrink: 0;
+  }
+
+  /* FORM */
+  .franchise-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(28,15,7,0.6);
+    border: 1px solid rgba(212,168,71,0.2);
+    color: var(--cream);
+    padding: 0.85rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: none;
+    -webkit-appearance: none;
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(232,217,192,0.35); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--gold); }
+  .form-group select option { background: var(--espresso); color: var(--cream); }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .form-submit {
+    background: var(--caramel);
+    color: var(--cream);
+    padding: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: none; cursor: none;
+    margin-top: 0.5rem;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .form-submit:hover { background: var(--gold); color: var(--espresso); transform: translateY(-2px); }
+  .form-note { font-size: 0.72rem; color: var(--milk); opacity: 0.5; text-align: center; }
+
+  /* SUCCESS */
+  .form-success {
+    display: none;
+    text-align: center; padding: 3rem 2rem;
+    border: 1px solid rgba(212,168,71,0.3);
+  }
+  .form-success.show { display: block; }
+  .form-success-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .form-success h3 {
+    font-family: var(--font-display);
+    font-size: 1.6rem; color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .form-success p { font-size: 0.88rem; color: var(--milk); opacity: 0.7; }
+
+  /* FOOTER */
+  footer {
+    background: #0E0804;
+    padding: 4rem 4rem 2rem;
+    border-top: 1px solid rgba(212,168,71,0.15);
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand .nav-logo { font-size: 2rem; display: block; margin-bottom: 1rem; }
+  .footer-brand p { font-size: 0.82rem; color: var(--milk); opacity: 0.5; line-height: 1.7; }
+  .footer-col h4 {
+    font-size: 0.65rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-col a {
+    font-size: 0.83rem; color: var(--milk); opacity: 0.55;
+    text-decoration: none; transition: opacity 0.3s, color 0.3s;
+  }
+  .footer-col a:hover { opacity: 1; color: var(--gold); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(245,239,224,0.08);
+    font-size: 0.72rem; color: var(--milk); opacity: 0.35;
+  }
+  .footer-social { display: flex; gap: 1rem; }
+  .social-link {
+    width: 34px; height: 34px;
+    border: 1px solid rgba(212,168,71,0.2);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--milk);
+    font-size: 0.8rem;
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+    opacity: 0.6;
+  }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); opacity: 1; background: rgba(212,168,71,0.08); }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(.23,1,.32,1), transform 0.8s cubic-bezier(.23,1,.32,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9990; opacity: 0.4;
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    #about { grid-template-columns: 1fr; }
+    .about-stat-card { right: 0; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .franchise-hero { grid-template-columns: 1fr; padding: 2rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">KŌ<span>FŪ</span></a>
+  <ul class="nav-links">
+    <li><a href="#menu">Our Coffee</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#franchise" class="nav-cta">Franchise</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="./images/coffee_hero.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 2019 · Artisan Coffee House</p>
+    <h1 class="hero-title">
+      Pour<br>
+      <em>with Soul</em>
+    </h1>
+    <p class="hero-sub">Where every cup tells a story of craft, origin & obsession</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary">Explore Our Menu</a>
+      <a href="#franchise" class="btn-ghost">Open a Franchise</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Single Origin Espresso <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Cold Brew Reserve <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Pour Over Rituals <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand-Crafted Lattes <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Seasonal Blends <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Ethiopian Yirgacheffe <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Colombian Supremo <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Japanese Iced Brew <span class="marquee-dot"></span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">Single Origin Espresso <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Cold Brew Reserve <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Pour Over Rituals <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Hand-Crafted Lattes <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Seasonal Blends <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Ethiopian Yirgacheffe <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Colombian Supremo <span class="marquee-dot"></span></span>
+    <span class="marquee-item">Japanese Iced Brew <span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="reveal"><p class="section-label">The Menu</p></div>
+  <div class="reveal reveal-delay-1">
+    <h2 class="section-title">Our Signature<br><em>Coffee Collection</em></h2>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card reveal">
+      <span class="menu-icon">☕</span>
+      <div class="menu-badge">Signature</div>
+      <div class="menu-name">KŌFŪ Espresso</div>
+      <div class="menu-origin">Ethiopia · Dark Roast</div>
+      <p class="menu-desc">Intense and complex with notes of dark chocolate, smoked cedar, and a lingering caramel finish. Our house blend, perfected over five years.</p>
+      <div class="menu-price">₹180 — ₹220</div>
+    </div>
+    <div class="menu-card reveal reveal-delay-1">
+      <span class="menu-icon">🥛</span>
+      <div class="menu-name">Velvet Flat White</div>
+      <div class="menu-origin">Colombia · Medium Roast</div>
+      <p class="menu-desc">Silky micro-foam meets our Colombian Supremo. Balanced, bright, and beautifully textured — the everyday luxury you deserve.</p>
+      <div class="menu-price">₹210 — ₹250</div>
+    </div>
+    <div class="menu-card reveal reveal-delay-2">
+      <span class="menu-icon">🧊</span>
+      <div class="menu-badge">Cold</div>
+      <div class="menu-name">Reserve Cold Brew</div>
+      <div class="menu-origin">Brazil · 24h Steep</div>
+      <p class="menu-desc">Steeped for 24 hours in filtered water. Exceptionally smooth, low-acid, with natural sweetness and hints of vanilla and stone fruit.</p>
+      <div class="menu-price">₹260 — ₹300</div>
+    </div>
+    <div class="menu-card reveal">
+      <span class="menu-icon">🍵</span>
+      <div class="menu-name">Ceremonial Matcha</div>
+      <div class="menu-origin">Kyoto, Japan · Grade A</div>
+      <p class="menu-desc">Premium ceremonial-grade matcha whisked traditionally and paired with steamed oat milk. Earthy, creamy, and deeply calming.</p>
+      <div class="menu-price">₹240 — ₹280</div>
+    </div>
+    <div class="menu-card reveal reveal-delay-1">
+      <span class="menu-icon">✨</span>
+      <div class="menu-badge">Seasonal</div>
+      <div class="menu-name">Golden Hour Latte</div>
+      <div class="menu-origin">House Blend · Turmeric &amp; Cardamom</div>
+      <p class="menu-desc">A warm, aromatic blend of espresso with house-spiced turmeric syrup and steamed full-cream milk. The golden drink of the season.</p>
+      <div class="menu-price">₹230 — ₹270</div>
+    </div>
+    <div class="menu-card reveal reveal-delay-2">
+      <span class="menu-icon">🌊</span>
+      <div class="menu-name">Japanese Iced Pour</div>
+      <div class="menu-origin">Kenya AA · Light Roast</div>
+      <p class="menu-desc">Kenyan AA brewed directly over ice using the Japanese method. Bright citrus notes, floral fragrance, and crystalline clarity in every sip.</p>
+      <div class="menu-price">₹290 — ₹340</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-img-frame">
+      <video autoplay muted loop playsinline>
+        <source src="./images/coffee_hero.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="about-stat-card">
+      <div class="about-stat-num">12</div>
+      <div class="about-stat-label">Origins Sourced</div>
+    </div>
+  </div>
+  <div class="about-text">
+    <p class="section-label reveal">Our Story</p>
+    <h2 class="section-title reveal reveal-delay-1">Coffee is<br><em>Our Craft</em></h2>
+    <p class="reveal reveal-delay-2">KŌFŪ began in 2019 with a single belief — that great coffee is a conversation between farmer, roaster, and barista. We source directly from small-batch farms across Ethiopia, Colombia, Brazil, Kenya, and Japan.</p>
+    <p class="reveal reveal-delay-2">Every bean is roasted in-house, every cup is prepared with intention. We are not just a café — we are a commitment to the ritual of coffee.</p>
+    <div class="about-features reveal reveal-delay-3">
+      <div class="about-feat">
+        <div class="about-feat-title">Direct Trade</div>
+        <div class="about-feat-desc">Partnered with 18 farms across 6 countries</div>
+      </div>
+      <div class="about-feat">
+        <div class="about-feat-title">In-House Roastery</div>
+        <div class="about-feat-desc">Small-batch roasting every Monday &amp; Thursday</div>
+      </div>
+      <div class="about-feat">
+        <div class="about-feat-title">Award Winning</div>
+        <div class="about-feat-desc">Best Specialty Café, South India 2023 &amp; 2024</div>
+      </div>
+      <div class="about-feat">
+        <div class="about-feat-title">Trained Baristas</div>
+        <div class="about-feat-desc">SCA-certified team, trained in Florence</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal"><p class="section-label">Find Us</p></div>
+  <div class="reveal reveal-delay-1">
+    <h2 class="section-title">Come Visit<br><em>or Get in Touch</em></h2>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <h3>Flagship Café — Indiranagar</h3>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-detail-label">Address</div>
+          <div class="contact-detail-val">14, 12th Main Road,<br>HAL 2nd Stage, Indiranagar,<br>Bengaluru — 560 008</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-detail-label">Hours</div>
+          <div class="contact-detail-val">Mon – Fri: 7:30 AM – 9:30 PM<br>Sat – Sun: 8:00 AM – 10:00 PM</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-detail-label">Phone</div>
+          <div class="contact-detail-val">+91 98765 43210</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-val">hello@kofu.coffee</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-info reveal reveal-delay-1">
+      <h3>More Locations</h3>
+      <div class="contact-item">
+        <div class="contact-icon">☕</div>
+        <div>
+          <div class="contact-detail-label">Koramangala</div>
+          <div class="contact-detail-val">80 Feet Road, 6th Block,<br>Koramangala, Bengaluru — 560 095<br>+91 98765 43211</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">☕</div>
+        <div>
+          <div class="contact-detail-label">Whitefield</div>
+          <div class="contact-detail-val">The Forum Shantiniketan,<br>Whitefield Main Road, Bengaluru — 560 048<br>+91 98765 43212</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">☕</div>
+        <div>
+          <div class="contact-detail-label">Chennai</div>
+          <div class="contact-detail-val">Anna Nagar, Chennai — 600 040<br>+91 98765 43213</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FRANCHISE -->
+<section id="franchise">
+  <div class="reveal"><p class="section-label">Grow With Us</p></div>
+  <div class="reveal reveal-delay-1">
+    <h2 class="section-title">Open Your Own<br><em>KŌFŪ Café</em></h2>
+  </div>
+  <div class="franchise-hero">
+    <div class="franchise-info reveal">
+      <p style="font-size:0.9rem;color:var(--milk);opacity:0.75;line-height:1.7;margin-bottom:1.5rem;">
+        We're expanding across India and looking for passionate partners who believe in the art of exceptional coffee. Join our growing family of café owners.
+      </p>
+      <ul class="franchise-perks">
+        <li>
+          <span class="perk-num">01</span>
+          <div><strong style="color:var(--cream)">Complete Setup Support</strong><br>Store design, equipment installation, and launch management handled by our team.</div>
+        </li>
+        <li>
+          <span class="perk-num">02</span>
+          <div><strong style="color:var(--cream)">Barista Training Program</strong><br>SCA-certified training for your entire staff before opening day.</div>
+        </li>
+        <li>
+          <span class="perk-num">03</span>
+          <div><strong style="color:var(--cream)">Direct Supply Chain</strong><br>Fresh roasted beans delivered from our in-house roastery weekly.</div>
+        </li>
+        <li>
+          <span class="perk-num">04</span>
+          <div><strong style="color:var(--cream)">Brand & Marketing</strong><br>Full use of KŌFŪ branding, digital assets, and ongoing marketing support.</div>
+        </li>
+        <li>
+          <span class="perk-num">05</span>
+          <div><strong style="color:var(--cream)">ROI in 18–24 Months</strong><br>Proven model with avg. ROI within 18–24 months across our current partners.</div>
+        </li>
+      </ul>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div id="franchiseFormWrap">
+        <p style="font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;">Franchise Enquiry Form</p>
+        <form class="franchise-form" id="franchiseForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input type="text" placeholder="Rahul" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input type="text" placeholder="Sharma" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" placeholder="rahul@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" placeholder="+91 98000 00000" required>
+          </div>
+          <div class="form-group">
+            <label>Preferred City / Location *</label>
+            <input type="text" placeholder="e.g. Pune, Maharashtra" required>
+          </div>
+          <div class="form-group">
+            <label>Investment Range</label>
+            <select>
+              <option value="">Select your budget range</option>
+              <option>₹20L – ₹30L</option>
+              <option>₹30L – ₹50L</option>
+              <option>₹50L – ₹75L</option>
+              <option>₹75L+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Previous Business Experience</label>
+            <select>
+              <option value="">Select experience level</option>
+              <option>First-time entrepreneur</option>
+              <option>Have run 1–2 businesses</option>
+              <option>Existing F&amp;B / Café owner</option>
+              <option>Experienced multi-unit operator</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tell Us About Yourself</label>
+            <textarea placeholder="Briefly share why you'd like to be a KŌFŪ franchise partner and any relevant background..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Submit Enquiry →</button>
+          <p class="form-note">Our franchise team will respond within 2 business days.</p>
+        </form>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <div class="form-success-icon">☕</div>
+        <h3>Enquiry Received!</h3>
+        <p>Thank you for your interest in the KŌFŪ franchise family. Our partnerships team will reach out within 2 business days to discuss the next steps.</p>
+        <p style="margin-top:1rem;color:var(--gold);font-family:var(--font-accent);font-style:italic;font-size:1.1rem;">Your journey starts here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">KŌ<span style="font-style:italic;color:var(--cream);font-weight:400">FŪ</span></a>
+      <p>Where craft meets cup. Artisan coffee roasted in-house and served with love across India since 2019.</p>
+      <div class="footer-social" style="margin-top:1.2rem;">
+        <a href="#" class="social-link">f</a>
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">▶</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Our Coffee</h4>
+      <ul>
+        <li><a href="#menu">KŌFŪ Espresso</a></li>
+        <li><a href="#menu">Velvet Flat White</a></li>
+        <li><a href="#menu">Reserve Cold Brew</a></li>
+        <li><a href="#menu">Ceremonial Matcha</a></li>
+        <li><a href="#menu">Golden Hour Latte</a></li>
+        <li><a href="#menu">Japanese Iced Pour</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#about">Our Roastery</a></li>
+        <li><a href="#about">Sustainability</a></li>
+        <li><a href="#franchise">Franchise</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#contact">Indiranagar</a></li>
+        <li><a href="#contact">Koramangala</a></li>
+        <li><a href="#contact">Whitefield</a></li>
+        <li><a href="#contact">Chennai</a></li>
+        <li><a href="mailto:hello@kofu.coffee">hello@kofu.coffee</a></li>
+        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 KŌFŪ Coffee Co. All rights reserved.</span>
+    <span>Privacy Policy · Terms · Refund Policy</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '6px'; cursor.style.height = '6px';
+      ring.style.width = '54px'; ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px'; cursor.style.height = '12px';
+      ring.style.width = '38px'; ring.style.height = '38px';
+    });
+  });
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Franchise form
+  document.getElementById('franchiseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    document.getElementById('franchiseFormWrap').style.display = 'none';
+    document.getElementById('formSuccess').classList.add('show');
+    window.scrollTo({ top: document.getElementById('franchise').offsetTop, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
